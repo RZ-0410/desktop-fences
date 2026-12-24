@@ -318,6 +318,34 @@ impl Fence {
         }
     }
 
+    /// 把围栏拉回工作区：标题栏必须完整露在任务栏上方，
+    /// 否则掉到任务栏下面（窗口在底层）就再也抓不回来了。
+    pub fn clamp_into_work(&mut self) {
+        let r = work_area_for(self.hwnd);
+        let m = self.metrics();
+        let min_x = r.left - self.cfg.w + dip(80, self.dpi);
+        let max_x = r.right - dip(80, self.dpi);
+        let min_y = r.top;
+        let max_y = r.bottom - m.title;
+        let nx = self.cfg.x.clamp(min_x, max_x.max(min_x));
+        let ny = self.cfg.y.clamp(min_y, max_y.max(min_y));
+        if nx != self.cfg.x || ny != self.cfg.y {
+            self.cfg.x = nx;
+            self.cfg.y = ny;
+            self.apply_geometry();
+        }
+    }
+
+    /// 恢复到显示器工作区中央（不含任务栏）。
+    pub fn center_on_work(&mut self) {
+        let r = work_area_for(self.hwnd);
+        let h = self.view_h();
+        self.cfg.x = r.left + (r.w() - self.cfg.w) / 2;
+        self.cfg.y = r.top + (r.h() - h) / 2;
+        self.apply_geometry();
+        self.redraw();
+    }
+
     pub fn redraw(&mut self) {
         let mut rc = RECT::default();
         unsafe {
@@ -1038,6 +1066,7 @@ pub unsafe fn create(hinst: HINSTANCE, cfg: FenceCfg, dpi: i32) -> Option<Fence>
     f.make_fonts();
     crate::dlog("CREATE 字体 OK");
     f.refresh();
+    f.clamp_into_work();
     crate::dlog(&format!("CREATE 扫描 OK items={}", f.items.len()));
     f.redraw();
     crate::dlog("CREATE 首绘 OK");
@@ -1255,6 +1284,7 @@ pub unsafe extern "system" fn proc(hwnd: HWND, msg: UINT, wp: WPARAM, lp: LPARAM
                 let was_drag = !matches!(f.drag, Drag::None);
                 f.drag = Drag::None;
                 if was_drag {
+                    f.clamp_into_work();
                     ReleaseCapture();
                     crate::save_config();
                 }
@@ -1407,6 +1437,20 @@ fn virtual_screen() -> (i32, i32, i32, i32) {
             GetSystemMetrics(SM_CXVIRTUALSCREEN),
             GetSystemMetrics(SM_CYVIRTUALSCREEN),
         )
+    }
+}
+
+/// 窗口所在显示器的工作区（不含任务栏）。
+fn work_area_for(hwnd: HWND) -> RECT {
+    unsafe {
+        let mon = MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST);
+        let mut mi: MONITORINFO = std::mem::zeroed();
+        mi.cbSize = std::mem::size_of::<MONITORINFO>() as u32;
+        if !mon.is_null() && GetMonitorInfoW(mon, &mut mi) != 0 {
+            return mi.rcWork;
+        }
+        let (mx, my, mw, mh) = virtual_screen();
+        RECT::new(mx, my, mx + mw, my + mh)
     }
 }
 

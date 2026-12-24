@@ -17,6 +17,7 @@ pub const CMD_SETTINGS: u32 = 1008;
 pub const CMD_AUTOSTART: u32 = 1009;
 pub const CMD_TIDY: u32 = 1011;
 pub const CMD_ARRANGE: u32 = 1012;
+pub const CMD_RESET_ALL: u32 = 1013;
 pub const CMD_EXIT: u32 = 1010;
 
 const RUN_KEY: &str = r"Software\Microsoft\Windows\CurrentVersion\Run";
@@ -120,6 +121,7 @@ pub unsafe fn show_menu(hwnd: HWND, st: &MenuState) -> u32 {
     item(menu, CMD_NEW_FENCE, crate::i18n::t("new_fence"), false, true);
     item(menu, CMD_TIDY, crate::i18n::t("tidy"), false, true);
     item(menu, CMD_ARRANGE, crate::i18n::t("arrange"), false, true);
+    item(menu, CMD_RESET_ALL, crate::i18n::t("reset_all_pos"), false, true);
     item(menu, CMD_UNDO, crate::i18n::t("undo"), false, st.last_batch_ok());
     sep(menu);
     item(menu, CMD_SETTINGS, crate::i18n::t("settings"), false, true);

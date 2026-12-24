@@ -90,6 +90,9 @@ pub fn t(key: &'static str) -> &'static str {
 
         // ---- 删除围栏 ----
         "fence_props" => tr("围栏属性…", "Fence properties…"),
+        "reset_pos" => tr("恢复到屏幕中央", "Center on screen"),
+        "reset_all_pos" => tr("全部围栏恢复居中", "Center all fences"),
+        "reset_pos_done" => tr("已恢复到屏幕中央", "Centered on screen"),
         "delete_fence" => tr("删除围栏…", "Delete fence…"),
         "delete_fence_title" => tr("删除围栏", "Delete fence"),
         "delete_fence_files" => tr("里面有", "It contains"),

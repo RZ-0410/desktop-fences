@@ -13,7 +13,7 @@ Choose where they go and which file types get collected.
 
 <br>
 
-[![release](https://img.shields.io/badge/release-v1.0.1-2b74d1?style=for-the-badge&logo=github&logoColor=white)](../../releases)
+[![release](https://img.shields.io/badge/release-v1.0.2-2b74d1?style=for-the-badge&logo=github&logoColor=white)](../../releases)
 [![platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-0078D6?style=for-the-badge&logo=windows&logoColor=white)]()
 [![size](https://img.shields.io/badge/size-0.49%20MB%20%2F%20500%20KB-3fb950?style=for-the-badge)]()
 [![language](https://img.shields.io/badge/language-Rust-DEA584?style=for-the-badge&logo=rust&logoColor=white)]()
@@ -94,6 +94,7 @@ Double-click `DesktopFences.exe` — a fence panel appears on the right. New fil
 | 整理桌面到围栏… Tidy desktop into fence… | 移回桌面 Move to desktop |
 | 新建围栏 New fence | 删除到回收站 Delete to Recycle Bin |
 | **围栏属性… Fence properties…** | |
+| **恢复到屏幕中央 Center on screen** | |
 | **删除围栏… Delete fence…** | |
 | 隐藏所有围栏 Hide all fences | |
 | 退出桌面围栏 Exit | |
@@ -176,6 +177,7 @@ Right-click a fence → **Delete fence…**. Three choices — files are **never
 | 中英双语即时切换 | Bilingual UI, switch instantly |
 | 空闲零磁盘读写 | Zero disk I/O when idle |
 | 图标网格排列（只动位置不碰文件） | Icon grid arrangement (positions only) |
+| **拖到任务栏下面也能救回来**：松手/启动自动钳回工作区，右键可一键恢复居中 | **Never lost off-screen**: clamped to work area on drop and start; one-click center |
 
 ---
 

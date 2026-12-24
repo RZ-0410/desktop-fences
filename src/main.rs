@@ -372,6 +372,8 @@ unsafe fn run() {
     for f in &app().fences {
         fence_ui::reorder(f.hwnd);
     }
+    // 启动时可能已把越界位置钳回工作区，落盘一次
+    save_config();
 
     // 托盘
     app().tray_ok = tray::add(hctrl, "桌面围栏");
@@ -407,6 +409,13 @@ unsafe fn run() {
     );
 
     dlog("RUN 进入消息循环");
+    // 调试版：--center-test 把所有围栏恢复到工作区中央
+    #[cfg(debug_assertions)]
+    if std::env::args().any(|a| a == "--center-test") {
+        reset_all_positions();
+        return;
+    }
+
     // 调试版：--props-test 打开第一个围栏的属性对话框，便于自动化验证
     #[cfg(debug_assertions)]
     if std::env::args().any(|a| a == "--props-test") {
@@ -668,6 +677,7 @@ pub unsafe fn show_fence_menu(hwnd: HWND, pt: POINT) {
     append(menu, 2003, i18n::t("new_fence"), false);
     append(menu, 2008, i18n::t("delete_fence"), false);
     append(menu, 2009, i18n::t("fence_props"), false);
+    append(menu, 2010, i18n::t("reset_pos"), false);
     append(menu, 2004, i18n::t("hide_all"), false);
     append_sep(menu);
     append(menu, 2005, i18n::t("exit_fence"), false);
@@ -705,6 +715,12 @@ pub unsafe fn show_fence_menu(hwnd: HWND, pt: POINT) {
         2003 => new_fence(),
         2008 => delete_fence(hwnd),
         2009 => edit_fence_props(hwnd),
+        2010 => {
+            if let Some(f) = fence_mut(hwnd) {
+                f.center_on_work();
+            }
+            save_config();
+        }
         2004 => {
             app().hidden_all = true;
             for f in &app().fences {
@@ -856,6 +872,7 @@ unsafe fn handle_cmd(cmd: u32) {
         tray::CMD_HIDE_ICONS => toggle_icons(),
         tray::CMD_NEW_FENCE => new_fence(),
         tray::CMD_TIDY => tidy_now(),
+        tray::CMD_RESET_ALL => reset_all_positions(),
         tray::CMD_ARRANGE => arrange_desktop(),
         tray::CMD_UNDO => {
             let (ok, skip) = journal::undo_last();
@@ -872,6 +889,16 @@ unsafe fn handle_cmd(cmd: u32) {
         tray::CMD_EXIT => quit(),
         _ => {}
     }
+}
+
+/// 把所有围栏恢复到各自显示器的工作区中央。
+unsafe fn reset_all_positions() {
+    let a = app();
+    for f in &mut a.fences {
+        f.center_on_work();
+    }
+    save_config();
+    tray::balloon(a.hctrl, i18n::t("app"), i18n::t("reset_pos_done"));
 }
 
 unsafe fn toggle_all() {
